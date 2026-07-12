@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For You, My Love</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush: #f7d9dd;
+    --blush-deep: #eab8c1;
+    --rose-gold: #c98a95;
+    --rose-gold-deep: #b06f7c;
+    --dusty-rose: #cf9ea9;
+    --cream: #fdf6f2;
+    --cream-deep: #faeee7;
+    --ink: #6b4a52;
+    --ink-soft: #8a6570;
+    --gold: #d4af37;
+    --gold-deep: #aa8c2c;
+    --shadow: rgba(176, 111, 124, 0.25);
+    
+    /* Warna Amplop Pink Elegan */
+    --env-main: #df9ba8;
+    --env-dark: #cc8694;
+    --env-inside: #a86270;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html, body{ height:100%; width:100%; overflow-x:hidden; }
+
+  body{
+    font-family:'Montserrat', sans-serif;
+    background: linear-gradient(135deg, var(--cream) 0%, var(--cream-deep) 40%, var(--blush) 100%);
+    color: var(--ink); min-height:100vh; position:relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,h2,h3, .serif{ font-family:'Playfair Display', serif; }
+  .script{ font-family:'Great Vibes', cursive; }
+
+  /* Ambient floating petals */
+  #petals{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .petal{
+    position:absolute; top:-40px; width:14px; height:14px;
+    background: radial-gradient(circle at 30% 30%, var(--blush-deep), var(--rose-gold));
+    border-radius: 0 100% 0 100%; opacity:0.55; animation: fall linear infinite;
+  }
+  @keyframes fall{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.6; }
+    100%{ transform: translateY(110vh) translateX(40px) rotate(360deg); opacity:0; }
+  }
+
+  .phase{
+    position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; transition: opacity 1s ease-in-out, transform 1s ease-in-out, visibility 1s;
+    z-index:5; overflow-y:auto; padding: 20px;
+  }
+  .phase.hidden{ opacity:0; pointer-events:none; visibility:hidden; transform: scale(1.03); }
+
+  /* ============ PHASE 1: LOCK SCREEN ============ */
+  .lock-wrap{ text-align:center; max-width: 340px; width:100%; animation: floatSlow 6s ease-in-out infinite; }
+  @keyframes floatSlow{ 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-10px); } }
+  .lock-icon{ width:55px; height:55px; margin: 0 auto 15px; opacity:0.85; }
+  .lock-title{ font-size: clamp(1.4rem, 5vw, 1.7rem); color: var(--rose-gold-deep); margin-bottom: 6px; font-weight:600; }
+  .lock-sub{ font-size:0.85rem; color: var(--ink-soft); font-weight:300; margin-bottom: 25px; }
+  .pin-dots{ display:flex; justify-content:center; gap:12px; margin-bottom: 30px; }
+  .pin-dot{ width:14px; height:14px; border-radius:50%; border:1.5px solid var(--rose-gold); transition: all 0.3s ease-in-out; }
+  .pin-dot.filled{ background: var(--rose-gold); transform: scale(1.2); box-shadow: 0 0 8px var(--shadow); }
+  .pin-dots.shake{ animation: shake 0.5s ease-in-out; }
+  @keyframes shake{ 0%,100%{ transform: translateX(0); } 20%, 60%{ transform: translateX(-8px); } 40%, 80%{ transform: translateX(8px); } }
+  .keypad{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 260px; margin: 0 auto; }
+  .key{
+    aspect-ratio: 1/1; border-radius:50%; border: 1px solid var(--rose-gold);
+    background: rgba(255,255,255,0.4); backdrop-filter: blur(4px); color: var(--ink);
+    font-family:'Playfair Display', serif; font-size: 1.3rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition: all 0.2s; user-select:none;
+  }
+  .key:active{ transform: scale(0.9); background: var(--rose-gold); color:#fff; }
+  .key.wide{ font-size:0.9rem; }
+  .error-msg{
+    margin-top: 15px; font-size:0.85rem; color: var(--rose-gold-deep); min-height: 20px;
+    font-style: italic; opacity:0; transition: opacity 0.4s;
+  }
+  .error-msg.show{ opacity:1; }
+
+  /* ============ PHASE 2: ENVELOPE ============ */
+  #phase2{ perspective: 1200px; padding:0; overflow:hidden;}
+  .env-stage{
+    position:relative; width: 340px; max-width: 90vw; height: 230px;
+    margin-top: 30px; display:flex; align-items:center; justify-content:center;
+  }
+  .envelope-wrapper{
+    position:absolute; width:100%; height:100%; cursor:pointer;
+    animation: envFloat 5s ease-in-out infinite; transition: opacity 1s, transform 1s;
+  }
+  
+  .env-back{ position:absolute; inset:0; background: var(--env-inside); border-radius: 4px; box-shadow: 0 20px 40px var(--shadow); z-index: 1; }
+  .env-left{ position:absolute; top:0; left:0; width:100%; height:100%; background: var(--env-dark); clip-path: polygon(0 0, 50% 50%, 0 100%); z-index: 3; }
+  .env-right{ position:absolute; top:0; left:0; width:100%; height:100%; background: var(--env-dark); clip-path: polygon(100% 0, 50% 50%, 100% 100%); z-index: 3; }
+  .env-bottom{ position:absolute; top:0; left:0; width:100%; height:100%; background: var(--env-main); clip-path: polygon(0 100%, 50% 50%, 100% 100%); z-index: 4; filter: drop-shadow(0 -3px 6px rgba(0,0,0,0.08)); }
+  .env-flap{
+    position:absolute; top:0; left:0; width:100%; height:100%; background: var(--env-main);
+    clip-path: polygon(0 0, 100% 0, 50% 55%); transform-origin: top; z-index: 6;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s 0.3s; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.12));
+  }
+  .env-flap.open{ transform: rotateX(180deg); z-index: 1; }
+
+  .env-seal{
+    position:absolute; top: 55%; left:50%; transform: translate(-50%,-50%); width:56px; height:56px;
+    background: radial-gradient(circle at 30% 30%, #f4f4f4, #d1d1d1); border-radius: 45% 55% 40% 60% / 55% 45% 60% 40%;
+    box-shadow: 2px 3px 6px rgba(0,0,0,0.15), inset 1px 2px 4px #fff; z-index: 7;
+    display:flex; align-items:center; justify-content:center; transition: opacity 0.4s, transform 0.4s;
+  }
+  .env-seal-flower { width: 32px; height: 32px; color: var(--ink); filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.2)); }
+  .env-seal.hide{ opacity:0; transform: translate(-50%,-50%) scale(0.2); }
+
+  .letter{
+    position:absolute; left:5%; bottom: 5%; width: 90%; height: 85%;
+    background: #fffdfa; background-image: repeating-linear-gradient(#fffdfa 0px, #fffdfa 24px, rgba(207,158,169,0.15) 25px);
+    border-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); z-index: 2;
+    display:flex; flex-direction:column; transition: transform 0.8s ease-in-out, height 0.8s, z-index 0s 0.8s;
+  }
+  .letter.slide-up{ transform: translateY(-110%); z-index: 8; transition: transform 0.8s ease-in-out, z-index 0s 0.4s; }
+  .letter.slide-down-overlay{ transform: translateY(-12%) scale(1.04); height: 135%; z-index: 8; box-shadow: 0 20px 40px rgba(0,0,0,0.25); transition: transform 0.8s ease-in-out, height 0.8s ease-in-out; }
+
+  .letter-content-wrapper{ position:relative; width:100%; height:100%; padding: 20px 15px 30px; overflow-y: auto; overflow-x: hidden; }
+  .letter-content-wrapper::-webkit-scrollbar { width: 4px; }
+  .letter-content-wrapper::-webkit-scrollbar-track { background: transparent; }
+  .letter-content-wrapper::-webkit-scrollbar-thumb { background: var(--rose-gold); border-radius: 4px; }
+
+  .letter-page{
+    position:absolute; inset: 20px 15px; opacity:0; transform: translateY(10px);
+    transition: opacity 0.5s, transform 0.5s; font-size: clamp(0.8rem, 3.5vw, 0.9rem);
+    line-height:1.7; color: var(--ink); pointer-events:none;
+  }
+  .letter-page.active{ opacity:1; transform: translateY(0); position:relative; inset:auto; pointer-events:auto; }
+  .letter-page .sig{ display:block; margin-top:20px; font-family:'Great Vibes', cursive; font-size:1.4rem; color: var(--rose-gold-deep); }
+  
+  .page-dots{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:9; }
+  .page-dots span{ width:6px; height:6px; border-radius:50%; background: var(--blush-deep); transition: all 0.3s; opacity:0.5; }
+  .page-dots span.active{ opacity:1; transform: scale(1.3); background: var(--rose-gold-deep); }
+
+  .env-hint{ position:absolute; bottom:-45px; left:50%; transform: translateX(-50%); font-size:0.8rem; color: var(--ink-soft); letter-spacing:1px; animation: pulseHint 2s infinite; white-space:nowrap; }
+  @keyframes pulseHint{ 0%,100%{opacity:0.4;} 50%{opacity:1;} }
+  
+  .env-tap-note{ position:absolute; bottom:-30px; left:50%; transform: translateX(-50%); font-size:0.75rem; color: var(--ink-soft); opacity:0; transition: opacity 0.5s; background: rgba(255,255,255,0.7); padding: 4px 10px; border-radius:10px; z-index:10; }
+  .env-tap-note.show{ opacity:1; }
+
+  /* ============ PHASE 3: MAIN MENU (UPGRADED UI) ============ */
+  #phase3{ padding: 30px 15px; justify-content:flex-start; }
+  .p3-heading{ text-align:center; margin-top: 15px; margin-bottom: 35px; opacity:0; animation: fadeUp 1s forwards 0.2s; }
+  @keyframes fadeUp{ from{ opacity:0; transform: translateY(20px); } to{ opacity:1; transform: translateY(0); } }
+  .p3-heading h2{ font-size: clamp(1.8rem, 6vw, 2.4rem); color: var(--rose-gold-deep); margin-bottom:4px; letter-spacing: 0.5px; }
+  .p3-heading p{ font-size:1.2rem; font-family: 'Great Vibes', cursive; color: var(--ink-soft); }
+  
+  .heading-divider { width: 60px; height: 2px; background: var(--rose-gold); margin: 12px auto; border-radius: 2px; position: relative; }
+  .heading-divider::after { content: '♥'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: transparent; color: var(--rose-gold); font-size: 14px; padding: 0 5px; }
+
+  .cards{ display:flex; flex-direction:column; gap: 20px; width:100%; max-width: 400px; margin:0 auto; }
+  
+  .card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.85), rgba(255,255,255,0.4)); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 1); border-radius: 20px; padding: 24px 20px; text-align: left;
+    cursor: pointer; display: flex; align-items: center; gap: 20px; position: relative; overflow: hidden;
+    box-shadow: 0 15px 35px rgba(201, 138, 149, 0.15), inset 0 0 10px rgba(255,255,255,0.6);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); opacity: 0; animation: fadeUp 1s forwards;
+  }
+  .card::before {
+    content: ''; position: absolute; inset: 6px; border: 1.5px dashed rgba(201, 138, 149, 0.4);
+    border-radius: 14px; pointer-events: none; transition: border-color 0.4s;
+  }
+  .card:nth-child(1){ animation-delay: 0.4s; } .card:nth-child(2){ animation-delay: 0.6s; } .card:nth-child(3){ animation-delay: 0.8s; }
+  .card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(201, 138, 149, 0.25), inset 0 0 15px rgba(255,255,255,0.8); background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(255,255,255,0.6)); }
+  .card:hover::before { border-color: rgba(201, 138, 149, 0.8); }
+  .card:active{ transform: scale(0.96); }
+  
+  .card-icon-wrap {
+    width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--blush), var(--cream));
+    display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 4px rgba(255,255,255,0.8), 0 4px 10px rgba(0,0,0,0.05); flex-shrink: 0; z-index: 1;
+  }
+  .card-icon{ width:32px; height:32px; color: var(--rose-gold-deep); }
+  .card-text{ z-index: 1; } 
+  .card-text h3{ font-size:1.2rem; color: var(--ink); margin-bottom:4px; font-weight: 600; font-family: 'Playfair Display', serif;} 
+  .card-text p{ font-size:0.8rem; color: var(--ink-soft); font-weight: 300;}
+
+  /* ============ OVERLAYS (POPUP) ============ */
+  .overlay{
+    position:fixed; inset:0; background: linear-gradient(160deg, rgba(253,246,242,0.95), rgba(247,217,221,0.95));
+    backdrop-filter: blur(10px); z-index: 50; display:flex; flex-direction:column; align-items:center;
+    opacity:0; visibility:hidden; pointer-events:none; transition: opacity 0.5s, visibility 0.5s;
+    overflow-y:auto; overflow-x:hidden; padding: 20px 15px 60px;
+  }
+  .overlay.show{ opacity:1; visibility:visible; pointer-events:auto; }
+  .overlay-close{
+    position:sticky; top:10px; align-self:flex-end; background: #fff; border: 1px solid var(--rose-gold);
+    color: var(--rose-gold-deep); width:36px; height:36px; border-radius:50%; font-size:1.2rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index:100;
+  }
+  .overlay-title h2{ font-size:2rem; color: var(--rose-gold-deep); margin-bottom: 25px; text-align:center; }
+
+  /* --- GALERI (MASONRY LAYOUT) --- */
+  .gallery { column-count: 2; column-gap: 15px; width: 100%; max-width: 500px; padding-bottom: 20px; }
+  .polaroid { background: #fff; padding: 8px 8px 25px; box-shadow: 0 8px 15px rgba(0,0,0,0.1); border-radius: 4px; transition: transform 0.3s; break-inside: avoid; margin-bottom: 15px; display: inline-block; width: 100%; }
+  .polaroid:nth-child(odd){ transform: rotate(-2deg); }
+  .polaroid:nth-child(even){ transform: rotate(2deg); }
+  .polaroid:active{ transform: scale(1.05) rotate(0); z-index:10; }
+  .photo-box { width: 100%; overflow: hidden; background: var(--cream-deep); }
+  .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+  .polaroid .cap { text-align:center; font-family:'Great Vibes', cursive; font-size:1.1rem; color:var(--ink-soft); margin-top:8px;}
+
+  .ratio-9-16 { aspect-ratio: 9 / 16; }
+  .ratio-4-5 { aspect-ratio: 4 / 5; }
+  .ratio-4-3 { aspect-ratio: 4 / 3; }
+
+  /* --- BUNGA ESTETIK (MENGGUNAKAN FOTO) --- */
+  .flowers-wrap{ text-align:center; width:100%; max-width:400px; display: flex; flex-direction: column; align-items: center; }
+  
+  .bouquet-img-wrapper {
+    width: 90%; max-width: 320px; margin: 0 auto;
+    border-radius: 16px; border: 6px solid #fff;
+    box-shadow: 0 15px 35px rgba(201, 138, 149, 0.4);
+    overflow: hidden;
+    animation: bouquetSway 5s ease-in-out infinite;
+    background: var(--cream-deep);
+  }
+  .bouquet-img-wrapper img {
+    width: 100%; height: auto; display: block; object-fit: contain;
+  }
+  @keyframes bouquetSway{ 0%,100%{ transform: rotate(-2deg) translateY(0); } 50%{ transform: rotate(2deg) translateY(-8px); } }
+  
+  .flower-quote{ margin-top: 25px; width: 90%; padding: 25px 20px; background: rgba(255,255,255,0.7); backdrop-filter: blur(5px); border-radius: 20px; border: 1px solid #fff; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+  .flower-quote p{ font-size: 1.7rem; color: var(--rose-gold-deep); line-height:1.4; }
+  .flower-quote span{ display:block; margin-top:10px; font-size:0.75rem; color:var(--ink-soft); }
+
+  /* --- MUSIC PLAYER ESTETIK --- */
+  .player-glass{
+    background: rgba(255,255,255,0.4); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.6);
+    border-radius: 30px; padding: 30px 20px; width:100%; max-width:350px; display:flex; flex-direction:column;
+    align-items:center; box-shadow: 0 15px 35px rgba(176,111,124,0.15);
+  }
+  .vinyl-stage{ position:relative; width:200px; height:200px; margin-bottom: 25px; }
+  .tonearm{
+    position:absolute; top:-10px; right:-10px; width: 60px; height: 110px;
+    background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 40 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="10" r="10" fill="%23d4af37"/><path d="M30 20 L25 80 L10 95" stroke="%23aaa" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="5" y="90" width="15" height="10" fill="%23666" rx="2"/></svg>') no-repeat center;
+    background-size: contain; z-index: 10; transform-origin: 30px 10px; transform: rotate(-25deg);
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .tonearm.on{ transform: rotate(15deg); }
+  .vinyl{
+    width:100%; height:100%; border-radius:50%;
+    background: radial-gradient(circle at center, #eee 0 12%, transparent 12.5%), repeating-radial-gradient(circle at center, #222 0, #222 2px, #111 3px, #111 5px);
+    box-shadow: 0 15px 25px rgba(0,0,0,0.3), inset 0 0 10px rgba(255,255,255,0.2);
+    animation: spin 4s linear infinite; animation-play-state: paused;
+  }
+  .vinyl.playing{ animation-play-state: running; }
+  @keyframes spin{ 100%{ transform: rotate(360deg); } }
+  .vinyl-center{
+    position:absolute; top:50%; left:50%; transform: translate(-50%,-50%); width:70px; height:70px; border-radius:50%;
+    background: conic-gradient(#f4d068, #aa8c2c, #f4d068); display:flex; align-items:center; justify-content:center;
+  }
+  .vinyl-center::after{ content:''; width:12px; height:12px; background:#fff; border-radius:50%; }
+  .track-info{ text-align:center; margin-bottom: 20px; }
+  .track-info h4{ font-size:1.3rem; color: var(--ink); margin-bottom:4px; }
+  .track-info span{ font-size:0.8rem; color: var(--ink-soft); }
+  .player-controls{ display:flex; align-items:center; gap:25px; margin-bottom: 25px; }
+  .ctrl-btn{ background:none; border:none; cursor:pointer; color: var(--rose-gold-deep); font-size:1.5rem; transition: transform 0.2s; }
+  .ctrl-btn:active{ transform: scale(0.8); }
+  .ctrl-btn.play-pause{ width:60px; height:60px; border-radius:50%; background: var(--rose-gold-deep); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow: 0 8px 15px var(--shadow); }
+  .playlist{ width:100%; text-align:left; }
+  .playlist-item{ padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.5); font-size:0.85rem; cursor:pointer; transition: background 0.2s; display:flex; justify-content:space-between; color:var(--ink-soft); }
+  .playlist-item:last-child{ border-bottom:none; }
+  .playlist-item.active{ color: var(--rose-gold-deep); font-weight:600; background:rgba(255,255,255,0.4); border-radius:8px;}
+
+  @media (max-width: 380px) {
+    .env-stage { transform: scale(0.9); }
+  }
+</style>
+</head>
+<body>
+
+<div id="petals"></div>
+
+<div class="phase" id="phase1">
+  <div class="lock-wrap">
+    <svg class="lock-icon" viewBox="0 0 64 64" fill="none">
+      <rect x="14" y="28" width="36" height="26" rx="6" stroke="#b06f7c" stroke-width="2.5"/>
+      <path d="M20 28V20a12 12 0 0124 0v8" stroke="#b06f7c" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M32 38a3 3 0 100 6 3 3 0 000-6z" fill="#b06f7c"/>
+      <path d="M32 42v6" stroke="#b06f7c" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div class="lock-title">Enter the Passcode to My Heart</div>
+    <div class="lock-sub">only you know the way in&hellip;</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="keypad" id="keypad">
+      <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+      <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+      <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+      <button class="key wide" data-key="clear">clear</button><button class="key" data-key="0">0</button><button class="key wide" data-key="back">&#8592;</button>
+    </div>
+    <div class="error-msg" id="errorMsg">not quite, my love&hellip; try again</div>
+  </div>
+</div>
+
+<div class="phase hidden" id="phase2">
+  <div class="env-stage">
+    <div class="envelope-wrapper" id="envelope">
+      <div class="env-back"></div>
+      
+      <div class="letter" id="letter">
+        <div class="letter-content-wrapper">
+          <div class="letter-page active" data-page="1">
+            for mama<br><br>
+            Selamat ulang tahun, Ma. 🤍
+
+Semoga di umur Mama yang sekarang, Allah selalu kasih kesehatan, umur yang panjang, rezeki yang berkah, dan hati yang selalu bahagia. Semoga semua doa dan harapan Mama satu per satu dikabulkan.
+
+Terima kasih ya, Ma, udah selalu berjuang buat keluarga, selalu sabar, selalu ngalah, dan selalu ngasih yang terbaik walaupun kadang Mama capek. Maaf kalau selama ini aku masih sering bikin Mama kepikiran, bandel, atau belum bisa jadi anak yang sempurna.
+
+Aku cuma mau Mama tahu kalau aku sayang banget sama Mama. Semoga Mama selalu ada di setiap langkah hidupku, terus bisa nemenin aku sampai aku berhasil bikin Mama bangga. Aku pengen suatu hari nanti bisa ngebalas semua pengorbanan Mama, walaupun aku tahu itu nggak akan pernah sebanding.
+
+Semoga Allah selalu menjaga Mama di mana pun Mama berada, menjauhkan Mama dari segala penyakit dan kesulitan, melancarkan semua urusan Mama, dan memberikan kebahagiaan yang nggak pernah putus.
+
+Sekali lagi, selamat ulang tahun, Mama. Semoga tahun ini jadi tahun yang penuh senyum, penuh berkah, dan penuh hal-hal baik. Aku sayang Mama, sekarang, besok, dan selamanya. ❤️. <br><br>
+            
+            <span class="sig">i love you&hellip;</span>
+          </div>
+          <div class="letter-page" data-page="2">
+            Kalau ada yang nanya siapa perempuan paling hebat di hidupku, jawabannya pasti Mama.
+
+Mama mungkin nggak sempurna, tapi buat aku Mama selalu lebih dari cukup. Cara Mama menyayangi keluarga, cara Mama menguatkan kami saat keadaan sulit, dan cara Mama tetap tersenyum meski sedang lelah, itu semua bikin aku semakin kagum setiap hari.
+
+Mama mengajarkan aku arti kasih sayang, kesabaran, dan perjuangan tanpa harus banyak bicara. Terima kasih sudah menjadi contoh terbaik dalam hidupku.
+
+Aku berharap suatu hari nanti aku bisa membuat Mama bangga, sama seperti aku yang selalu bangga punya Mama. Aku sayang Mama, hari ini, besok, dan seterusnya. 🤍🌷
+            <span class="sig">&hellip;</span>
+          </div>
+          <div class="letter-page" data-page="3">
+            🤍 Untuk setiap momen...
+
+Di setiap foto ini ada cerita yang nggak akan pernah aku lupain.
+
+Ada tawa, ada pelukan, ada perjalanan, ada momen sederhana yang ternyata jadi kenangan paling berharga.
+
+Terima kasih, Ma, karena selalu ada di setiap langkah hidupku. Terima kasih sudah jadi tempat pulang, tempat cerita, dan orang yang selalu ngasih kasih sayang tanpa batas.
+
+Semoga setelah hari ini, kita masih bisa bikin lebih banyak kenangan indah, ketawa bareng, jalan bareng, dan mengabadikan lebih banyak foto bersama.
+
+Selamat ulang tahun, Mama. Semoga setiap langkah Mama selalu ditemani kebahagiaan, kesehatan, dan keberkahan dari Allah. Aku sayang Mama, lebih dari yang bisa diungkapkan dengan kata-kata. 🤍
+            <span class="sig">&hellip;</span>
+          </div>
+          <div class="letter-page" data-page="4">
+            Terima kasih sudah menjadi rumah paling nyaman untuk aku pulang. 🤍
+
+Kalau aku diminta memilih lagi, aku tetap ingin terlahir sebagai anak Mama. Terima kasih karena selalu menyayangiku tanpa syarat.
+
+Mama adalah bukti kalau cinta yang paling tulus itu benar-benar ada.
+
+Di balik setiap senyumku, ada doa dan perjuangan Mama yang nggak semua orang tahu.
+
+Mama selalu mengajarkan kalau kasih sayang nggak harus diucapkan setiap hari, tapi dibuktikan lewat perhatian dan pengorbanan.
+
+Semoga setiap kebaikan yang Mama lakukan dibalas Allah dengan kebahagiaan yang berlipat ganda.
+
+Aku mungkin belum bisa membalas semua yang Mama lakukan, tapi aku akan terus berusaha membuat Mama bangga.
+
+Buat aku, Mama bukan cuma orang tua, tapi juga tempat paling aman, pendengar terbaik, dan alasan aku selalu ingin pulang.
+
+Semoga senyum Mama nggak pernah hilang, karena senyum Mama adalah kebahagiaan buat aku.
+
+Terima kasih sudah menjadi perempuan paling hebat yang pernah aku kenal.
+
+Aku bangga menjadi anak Mama. Dan itu akan selalu jadi salah satu hal terbaik dalam hidupku. 🤍
+            <span class="sig">i love you mama</span>
+          </div>
+        </div>
+        
+        <div class="page-dots" id="pageDots">
+          <span class="active"></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div class="env-left"></div>
+      <div class="env-right"></div>
+      <div class="env-bottom"></div>
+      <div class="env-flap" id="envFlap"></div>
+      
+      <div class="env-seal" id="envSeal">
+        <svg class="env-seal-flower" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2c-1.1 3-2.5 6-4 7.5-1.5-1.5-4.5-2.9-7.5-4 3 2.6 6 5.3 7 7-2 1-5 2.5-7.5 4 2.8-.5 5.5-1.5 7.5-3 1.5 2 2.5 5 4 7.5 1.1-3 2.5-6 4-7.5 1.5 1.5 4.5 2.9 7.5 4-3-2.6-6-5.3-7-7 2-1 5-2.5 7.5-4-2.8.5-5.5 1.5-7.5 3-1.5-2-2.5-5-4-7.5z"/>
+          <circle cx="12" cy="12" r="2" fill="#fff" opacity="0.6"/>
+        </svg>
+      </div>
+    </div>
+    
+    <div class="env-hint" id="envHint">klik text nya&hellip;</div>
+    <div class="env-tap-note" id="tapNote">scrol kebawah suratnya</div>
+  </div>
+</div>
+
+<div class="phase hidden" id="phase3">
+  <div class="p3-heading">
+    <h2>There's Still More Waiting</h2>
+    <div class="heading-divider"></div>
+    <p>choose a little door, my love</p>
+  </div>
+  <div class="cards">
+    <div class="card" id="cardMemories">
+      <div class="card-icon-wrap">
+        <svg class="card-icon" viewBox="0 0 64 64" fill="none">
+          <path d="M32 54s-20-12.5-20-27a11 11 0 0120-6 11 11 0 0120 6c0 14.5-20 27-20 27z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="card-text">
+        <h3>Our Memories</h3>
+        <p>a little album of us</p>
+      </div>
+    </div>
+    <div class="card" id="cardFlowers">
+      <div class="card-icon-wrap">
+        <svg class="card-icon" viewBox="0 0 64 64" fill="none">
+          <circle cx="24" cy="20" r="7" stroke="currentColor" stroke-width="2.2"/>
+          <circle cx="40" cy="18" r="7" stroke="currentColor" stroke-width="2.2"/>
+          <circle cx="32" cy="30" r="7" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M32 37v20M22 57h20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-text">
+        <h3>Flowers for You</h3>
+        <p>a bouquet that never fades</p>
+      </div>
+    </div>
+    <div class="card" id="cardMusic">
+      <div class="card-icon-wrap">
+        <svg class="card-icon" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="20" stroke="currentColor" stroke-width="2.5"/>
+          <circle cx="32" cy="32" r="4" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="card-text">
+        <h3>Our Playlist</h3>
+        <p>a song, just for us</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlayMemories">
+  <button class="overlay-close" data-close="overlayMemories">&times;</button>
+  <div class="overlay-title"><h2 class="serif">Our Memories</h2></div>
+  <div class="gallery">
+    
+    <div class="polaroid"><div class="photo-box ratio-9-16"><img src="foto/foto2.jpg" alt="1"></div><div class="cap"></div></div>
+    <div class="polaroid"><div class="photo-box ratio-9-16"><img src="foto/foto3.jpg" alt="2"></div><div class="cap"></div></div>
+    <div class="polaroid"><div class="photo-box ratio-9-16"><img src="foto/foto4.jpg" alt="3"></div><div class="cap"></div></div>
+    <div class="polaroid"><div class="photo-box ratio-9-16"><img src="foto/foto5.jpg" alt="4"></div><div class="cap"></div></div>
+    <div class="polaroid"><div class="photo-box ratio-9-16"><img src="foto/foto6 .jpg" alt="5"></div><div class="cap"></div></div>
+    <div class="polaroid"><div class="photo-box ratio-9-16"><img src="foto/foto7.jpg" alt="10"></div><div class="cap"></div></div>
+    
+    <div class="polaroid"><div class="photo-box ratio-4-5"><img src="foto/foto8.jpg" alt="6"></div><div class="cap"></div></div>
+    <div class="polaroid"><div class="photo-box ratio-4-5"><img src="foto/foto9.jpg" alt="7"></div><div class="cap"></div></div>
+    <div class="polaroid"><div class="photo-box ratio-4-5"><img src="foto/foto10.jpg" alt="8"></div><div class="cap"></div></div>
+    
+    <div class="polaroid"><div class="photo-box ratio-4-3"><img src="foto/foto11.jpg" alt="9"></div><div class="cap"></div></div>
+    
+  </div>
+</div>
+
+<div class="overlay" id="overlayFlowers">
+  <button class="overlay-close" data-close="overlayFlowers">&times;</button>
+  <div class="overlay-title"><h2 class="serif">Flowers for mama</h2></div>
+  <div class="flowers-wrap">
+    
+    <div class="bouquet-img-wrapper">
+      <img src="foto/foto1.png" alt="A beautiful bouquet of red roses">
+    </div>
+    
+    <div class="flower-quote">
+      <p class="script">"A bunch of red roses for the one who holds my heart."</p>
+      <span>a bouquet that never wilts, just for you</span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlayMusic">
+  <button class="overlay-close" data-close="overlayMusic">&times;</button>
+  <div class="overlay-title"><h2 class="serif">Our Playlist</h2></div>
+  <div class="player-glass">
+    <div class="vinyl-stage">
+      <div class="tonearm" id="tonearm"></div>
+      <div class="vinyl" id="vinyl">
+        <div class="vinyl-center"></div>
+      </div>
+    </div>
+    <div class="track-info">
+      <h4 id="trackTitle">Pilih Lagu...</h4>
+      <span id="trackArtist"></span>
+    </div>
+    <div class="player-controls">
+      <button class="ctrl-btn" id="prevBtn">&#9664;&#9664;</button>
+      <button class="ctrl-btn play-pause" id="playBtn">&#9654;</button>
+      <button class="ctrl-btn" id="nextBtn">&#9654;&#9654;</button>
+    </div>
+    <div class="playlist" id="playlist">
+      <!-- ⬇️⬇️⬇️ GANTI NAMA FILE MP3 DAN JUDUL LAGU DI SINI ⬇️⬇️⬇️ -->
+      <div class="playlist-item active" data-title="Monokrom" data-artist="Tulus" data-src="foto/monokron.mp3"><span>1. Monokron</span></div>
+      <div class="playlist-item" data-title="Sempurna" data-artist="Andra Ramadhan" data-src="foto/happ.mp3"><span>2. Sempurna</span></div>
+      <div class="playlist-item" data-title="Slipping Through My Fingers" data-artist="ABBA" data-src="foto/y.mp3"><span>3. Slipping Through My Fingers</span></div>
+      <!-- ⬆️⬆️⬆️ GANTI NAMA FILE MP3 DAN JUDUL LAGU DI SINI ⬆️⬆️⬆️ -->
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const petalContainer = document.getElementById('petals');
+  const petalCount = window.innerWidth < 600 ? 12 : 20;
+  for(let i=0;i<petalCount;i++){
+    const p = document.createElement('div');
+    p.className = 'petal'; p.style.left = Math.random()*100 + 'vw';
+    p.style.animationDuration = (7 + Math.random()*10) + 's'; p.style.animationDelay = (Math.random()*8) + 's';
+    p.style.width = p.style.height = (8 + Math.random()*12) + 'px';
+    petalContainer.appendChild(p);
+  }
+
+  const CORRECT_PIN = '16782';
+  let currentPin = '';
+  const pinDots = document.querySelectorAll('#pinDots .pin-dot');
+  const errorMsg = document.getElementById('errorMsg');
+  const phase1 = document.getElementById('phase1'), phase2 = document.getElementById('phase2');
+
+  function renderPin(){ pinDots.forEach((dot, idx) => dot.classList.toggle('filled', idx < currentPin.length)); }
+  function checkPin(){
+    if(currentPin === CORRECT_PIN){
+      errorMsg.classList.remove('show');
+      setTimeout(() => { phase1.classList.add('hidden'); setTimeout(() => phase2.classList.remove('hidden'), 400); }, 300);
+    } else {
+      errorMsg.textContent = 'not quite, my love… try again'; errorMsg.classList.add('show');
+      document.getElementById('pinDots').classList.add('shake');
+      setTimeout(() => document.getElementById('pinDots').classList.remove('shake'), 500);
+      setTimeout(() => { currentPin = ''; renderPin(); }, 600);
+    }
+  }
+
+  document.getElementById('keypad').addEventListener('click', (e) => {
+    const btn = e.target.closest('.key'); if(!btn) return;
+    const val = btn.dataset.key;
+    if(val === 'clear'){ currentPin = ''; renderPin(); errorMsg.classList.remove('show'); return; }
+    if(val === 'back'){ currentPin = currentPin.slice(0, -1); renderPin(); errorMsg.classList.remove('show'); return; }
+    if(currentPin.length >= 5) return;
+    currentPin += val; renderPin(); errorMsg.classList.remove('show');
+    if(currentPin.length === 5) checkPin();
+  });
+
+  const envelope = document.getElementById('envelope'), envFlap = document.getElementById('envFlap'),
+        envSeal = document.getElementById('envSeal'), envHint = document.getElementById('envHint'),
+        tapNote = document.getElementById('tapNote'), letter = document.getElementById('letter'),
+        letterPages = document.querySelectorAll('.letter-page'), pageDots = document.querySelectorAll('#pageDots span'),
+        phase3 = document.getElementById('phase3');
+
+  let envelopeOpened = false, currentPage = 1;
+  const totalPages = 4;
+
+  function openEnvelope(){
+    envelopeOpened = true; envFlap.classList.add('open'); envSeal.classList.add('hide'); envHint.style.opacity = '0';
+    setTimeout(() => {
+      letter.classList.add('slide-up');
+      setTimeout(() => { letter.classList.add('slide-down-overlay'); tapNote.classList.add('show'); }, 900);
+    }, 400);
+  }
+
+  function goToPage(pageNum){
+    letterPages.forEach(p => p.classList.toggle('active', parseInt(p.dataset.page) === pageNum));
+    pageDots.forEach((d, idx) => d.classList.toggle('active', idx === pageNum - 1));
+    document.querySelector('.letter-content-wrapper').scrollTop = 0; 
+  }
+
+  function finishLetter(){
+    tapNote.classList.remove('show'); envelope.style.opacity = '0'; envelope.style.transform = 'scale(0.8) translateY(50px)';
+    setTimeout(() => { phase2.classList.add('hidden'); setTimeout(() => phase3.classList.remove('hidden'), 400); }, 800);
+  }
+
+  envelope.addEventListener('click', () => { if(!envelopeOpened) openEnvelope(); });
+  letter.addEventListener('click', (e) => {
+    e.stopPropagation(); if(!envelopeOpened) return;
+    if(e.target.closest('.letter-content-wrapper') && document.querySelector('.letter-content-wrapper').scrollHeight > document.querySelector('.letter-content-wrapper').clientHeight) {}
+    if(currentPage < totalPages){ currentPage++; goToPage(currentPage); } else { finishLetter(); }
+  });
+
+  function openOverlay(id){ document.getElementById(id).classList.add('show'); }
+  function closeOverlay(id){ 
+    document.getElementById(id).classList.remove('show');
+    // Opsional: Matikan musik kalau overlay ditutup
+    // if(id === 'overlayMusic' && isPlaying) togglePlay(); 
+  }
+  document.getElementById('cardMemories').addEventListener('click', () => openOverlay('overlayMemories'));
+  document.getElementById('cardFlowers').addEventListener('click', () => openOverlay('overlayFlowers'));
+  document.getElementById('cardMusic').addEventListener('click', () => openOverlay('overlayMusic'));
+  document.querySelectorAll('.overlay-close').forEach(btn => btn.addEventListener('click', () => closeOverlay(btn.dataset.close)));
+
+  // ============ BAGIAN AUDIO JS BARU ============
+  const vinyl = document.getElementById('vinyl'), tonearm = document.getElementById('tonearm'),
+        playBtn = document.getElementById('playBtn'), trackTitle = document.getElementById('trackTitle'),
+        trackArtist = document.getElementById('trackArtist'), playlistItems = document.querySelectorAll('.playlist-item');
+
+  let isPlaying = false, trackIndex = 0;
+  
+  // Membuat elemen Audio bawaan browser
+  const bgAudio = new Audio();
+
+  const tracks = Array.from(playlistItems).map(item => ({ 
+    title: item.dataset.title, 
+    artist: item.dataset.artist, 
+    src: item.dataset.src, // Membaca file path dari HTML
+    el: item 
+  }));
+
+  // Set lagu pertama saat dimuat
+  if(tracks.length > 0) {
+      bgAudio.src = tracks[0].src;
+      trackTitle.textContent = tracks[0].title;
+      trackArtist.textContent = tracks[0].artist;
+  }
+
+  function setTrack(idx){
+    trackIndex = (idx + tracks.length) % tracks.length; const t = tracks[trackIndex];
+    trackTitle.textContent = t.title; trackArtist.textContent = t.artist;
+    
+    // Ganti file lagu
+    bgAudio.src = t.src;
+    
+    tracks.forEach((tr, i) => tr.el.classList.toggle('active', i === trackIndex));
+    
+    // Kalau sedang play, langsung otomatis nyala lagunya
+    if(isPlaying) {
+        bgAudio.play().catch(e => console.log("Gagal memutar:", e));
+    }
+  }
+
+  function togglePlay(){
+    isPlaying = !isPlaying; 
+    vinyl.classList.toggle('playing', isPlaying); 
+    tonearm.classList.toggle('on', isPlaying);
+    playBtn.innerHTML = isPlaying ? '&#10073;&#10073;' : '&#9654;';
+    
+    // Play / Pause Audio
+    if(isPlaying) {
+        bgAudio.play().catch(e => {
+            console.log("Browser block autoplay:", e);
+            // Kembalikan tombol ke Play jika di-block
+            isPlaying = false;
+            vinyl.classList.remove('playing');
+            tonearm.classList.remove('on');
+            playBtn.innerHTML = '&#9654;';
+        });
+    } else {
+        bgAudio.pause();
+    }
+  }
+
+  // Jika lagu habis, otomatis ke lagu berikutnya
+  bgAudio.addEventListener('ended', () => {
+      setTrack(trackIndex + 1);
+  });
+
+  playBtn.addEventListener('click', togglePlay);
+  document.getElementById('prevBtn').addEventListener('click', () => setTrack(trackIndex - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => setTrack(trackIndex + 1));
+  playlistItems.forEach((item, idx) => { 
+      item.addEventListener('click', () => { 
+          setTrack(idx); 
+          if(!isPlaying) togglePlay(); 
+      }); 
+  });
+})();
+</script>
+</body>
+</html>
